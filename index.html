@@ -2570,7 +2570,7 @@ const GLOSS = {
   'マイボトル': '自分の 水筒。持ち歩いて 使うと、買う ペットボトルを へらせる。',
   'フェルト': '繊維を からめて 布に した もの（不織布の なかま）。切っても ほつれにくい。キットの フェルトは ポリエステル 100%。',
   'フリース': 'ポリエステルなどで できた、表面を 毛羽立たせた やわらかい 布。キットの 本体の 布。つくりは、キットが 届いたら 切り口で たしかめる。',
-  '装備カード': '一人前の 試験で つくる、自分の 水筒入れの 計画。本体の 色・顔・フェルト・縫い方を 書く。',
+  '装備カード': '一人前の 試験で つくる、自分で 仕立てた 水筒入れの 記録。本体の 色・顔・フェルト・使った 縫い方を 書く。',
   '繊維': '糸や布のもとになる、細くて長いもの。教科書の表1には、綿・麻・毛・絹・ポリエステル・ナイロン・アクリル・ポリウレタンの8つがのっている。',
   '絹': '動物の繊維（表1の分け方）。かいこの まゆから とる。表1では「やわらかく、しなやか・光沢がある」。弱点は、日光で黄ばむこと・こすれに弱いこと。洗うときは中性洗剤。',
   '光沢': 'つや。光を受けて、きらっと光ること。表1では、絹の「着用時の特徴」に「光沢がある」と書いてある。',
@@ -3314,7 +3314,7 @@ const TOWN_TALK = {
     c3a: ['洗い場、大さわぎね。うちの 店先まで あわが 飛んできたわ。'],
     c3b: ['表示を 見て 洗う。それだけで、服は ずっと 長持ちするのよね。'],
     c5: ['針と 糸の わざ、おぼえたのね！ 糸は 布に 合わせて 選ぶのよ。'],
-    c6a: ['一人前の 試験ね。いい 装備を 仕立てて！'],
+    c6a: ['一人前の 試験ね。仕立てた 装備、見せてね！'],
     c6b: ['ツムギさん……。でも、ギルドは みんなで 守れば いいのよ。'],
     c7: ['新しい ギルド長、だれに なるのかしら。'],
     fin: ['一人前、おめでとう！ 糸が 要るときは、いつでも どうぞ。'] } },
@@ -3823,7 +3823,7 @@ function formText(f) {
     return L ? `${lb}：${R ? `${L}65%・${R}35%` : `${L}100%`}` : '';
   }).filter(Boolean).join('／') || '（置いていない）';
 }
-const cardText = (cd) => `本体：${KIT_BODY_N[cd.body] || '？'}／顔：${FACE_T[cd.face] || ''}${cd.face === 'text' && cd.text ? `「${cd.text}」` : ''}／フェルト：${(cd.felt || []).map((c) => FELT_N[c] || c).join('・')}${cd.use ? `／使う場面：${cd.use}` : ''}`;
+const cardText = (cd) => `本体：${KIT_BODY_N[cd.body] || '？'}／顔：${FACE_T[cd.face] || ''}${cd.face === 'text' && cd.text ? `「${cd.text}」` : ''}／フェルト：${(cd.felt || []).map((c) => FELT_N[c] || c).join('・')}${cardHand(cd).length ? `／縫い方：${cardHand(cd).join('・')}` : ''}${cd.use ? `／気に入っている所：${cd.use}` : ''}`;
 function saveSummary() {
   const c = curCh(), fin = S.ch.done.includes(7);
   return { nickname: S.name || '', ch: fin ? 8 : c ?? S.ch.open, chLabel: fin ? '旅を おえた' : c != null ? `${CH[c].name}「${CH[c].title}」` : `${CH[S.ch.open].name} まで おえた（次の章を まっている）`, buttons: S.buttons.slice().sort().join(','), dex: `${S.met.size}/${dexList().length}` };
@@ -4025,8 +4025,8 @@ const TAIKEN_CH = [
   { k: 'c3s', ch: 4, ic: 'search', t: '第3章の おわり「推理の 時間」から', when: '第5時の ふりかえり', min: 6, learn: 'マトイさんの 言ったことを 表1で たしかめる（3つ）→ マトイの 正体 → ヤブレ族 → ツムギに 報告。生徒と 確かめに 見る 場面' },
   { k: 'c3y', ch: 4, ic: 'checkroom', t: '第3章の おわり「洗っても 直らない」', when: '第7時の はじめ（基礎縫いへ）', min: 2, learn: '町の子の シャツ：ボタンが 取れた・すその 端が ほつれた（ヤブレ族）。洗っても 直らない → 針と糸の わざへ。授業で 映す 場面だけ' },
   { k: 'c5', ch: 5, ic: 'content_cut', t: '針と糸のわざ', when: '基礎縫いの あと', min: 5, learn: 'ほつれ・ボタン・すそを、合う 縫い方で 直す' },
-  { k: 'c6', ch: 6, ic: 'workspace_premium', t: '終章「一人前の試験」', when: '第8(9)時', min: 10, learn: 'キットを 繊維の 知識で 読み解き、装備カードを つくる' },
-  { k: 'c7', ch: 7, ic: 'warehouse', t: 'エピローグ「ギルドの倉庫」', when: '製作の 最後', min: 10, learn: '服を よみがえらせる（再利用）・新しい ギルド長を 選ぶ' },
+  { k: 'c6', ch: 6, ic: 'workspace_premium', t: '終章「一人前の試験」', when: 'ホルダーを 作り おえた あと', min: 10, learn: '仕立てた 水筒入れを 登録し、材料を 繊維の 知識で 鑑定する → 買う ペットボトルは へる？ → 2回目の どんでん返し' },
+  { k: 'c7', ch: 7, ic: 'warehouse', t: 'エピローグ「ギルドの倉庫」', when: '題材の 最後の 時間', min: 12, learn: '服を よみがえらせる（再利用）・新しい ギルド長を 選ぶ・序章の ことばを 読み返す' },
 ];
 function openTaikenHome() {
   S.home = true; S.open = true; S.keys.clear();
@@ -4129,8 +4129,8 @@ const CH = [
   { name: '第2章', title: '四季の町の依頼', when: '第4時' },
   { name: '第3章', title: 'ヨゴレンのいたずら', when: '第5時' },
   { name: '針と糸のわざ', title: '基礎縫いのあと', when: '基礎縫い' },
-  { name: '終章', title: '一人前の試験', when: '第8(9)時' },
-  { name: 'エピローグ', title: 'ギルドの倉庫', when: '製作の最後' },
+  { name: '終章', title: '一人前の試験', when: '製作のあと' },
+  { name: 'エピローグ', title: 'ギルドの倉庫', when: '題材の最後' },
 ];
 const READY_CH = [0, 1, 2, 3, 4, 5, 6, 7];   // 模型で 遊べる章（T6・T7 で 針と糸の わざ・終章・エピローグまで）
 const MARKS = [{ n: '相棒のボタン', c: '#c8553d' }, { n: '織りのボタン', c: '#d9a441' }, { n: '装いのボタン', c: '#7fa650' }, { n: '洗いのボタン', c: '#3a7ca5' }, { n: '針のボタン', c: '#7a6fb0' }, { n: '一人前の証', c: '#b08a2e' }];
@@ -4183,7 +4183,7 @@ const ITEMS = {
   recipe: { n: '合体の レシピ帳', ic: 'receipt_long', d: '糸と布の塔の 3階で 合体した 組み合わせ（混用）が のる' },
   hari: { n: '針と糸', ic: 'content_cut', d: '針と糸の わざ（基礎縫い）で、町の 服を 直せる' },
   kit: { n: '水筒入れの キットの カタログ', ic: 'auto_stories', d: 'フェルトは ポリエステル 100%・フリースだから 布端の 始末が いらない・保冷・保温カバー 付き・手縫いでも できる・7色・500ml' },
-  card: { n: '装備カード', ic: 'badge', d: '自分の 水筒入れの 計画（本体の 色・顔・フェルト・縫い方）' },
+  card: { n: '装備カード', ic: 'badge', d: '自分で 仕立てた 水筒入れの 記録（本体の 色・顔・フェルト・使った 縫い方）' },
   naoshi: { n: '直したい服の メモ', ic: 'checkroom', d: '町の子の シャツ：ボタンが 取れた・布の 端が ほつれた。針と糸の わざ（基礎縫い）の あとで 直す' },
 };
 function curCh() { for (let i = 0; i <= S.ch.open; i++) if (READY_CH.includes(i) && !S.ch.done.includes(i)) return i; return null; }
@@ -4542,7 +4542,7 @@ const CH_LEARN = [
   ['服は、着る人の ねがいと 場面（季節・天気・すること）に 合わせて 選ぶ', '肌側・まん中・外側で 役目を 分けて 重ねると、寒さや 汗に 合わせられる（重ね着）'],
   ['洗う前に、タグの 取扱い表示を 読む。洗剤は 表1で（毛・絹は 中性、ほかは 弱アルカリ性）', '毛は もみ洗いで 縮む・毛と絹は 日光で 黄ばむ → 洗い方と 干し方を 選ぶ', '汗の よごれは ふつうの 洗濯で、油の よごれは 部分洗いで 落とす'],
   ['ボタンが 取れたら ボタンつけ、布の 端の ほつれは かがり縫い、すそは まつり縫いで 表に 目立たないように 直す', 'じょうぶに したい 所は 返し縫い（本返し縫い・半返し縫い）で 縫う', '直して 着れば、服を 長く 使える'],
-  ['キットの 説明の ことばを、繊維の 性質（表1）や 布の つくりで 読める', '作る 物に 合う 材料と 縫い方を 選び、作りやすい 形に デザインを 決め直す', '持ち歩く 暮らし（マイボトル）で、買う ペットボトルの 本数を 考える'],
+  ['自分で 作った 物も、材料（繊維）の 表示が わかれば、表1で 手入れを 考えられる', '布の つくり（織物・編物・不織布）で、ほつれにくさが ちがう', '持ち歩く 暮らし（マイボトル）で、買う ペットボトルの 本数を 考える'],
   ['着なくなった 服は、ゆずる・直す・作りかえるで もう一度 使える（再利用）', '使えない 服や ペットボトルは、回収して 資源に もどし、新しい 物に（リサイクル）', '布の 端切れも、むだなく 使える'],
 ];
 /* あとで 教室で たしかめる こと（本人決定 2026-10-27：ゲームは 止めずに 章の おわりまで 進め、そのあと 全員で 実物や 動画で たしかめて、
@@ -4552,6 +4552,8 @@ const CHECKS = [
   { k: 'nuno', ch: 2, t: '布を 引っぱる・切り口を 見る（織物・編物・不織布）。キットの フリースと フェルトも さわって くらべる', q: '引っぱって、いちばん よく のびる 布は？', opts: ['織物', '編物', '不織布'] },
   { k: 'yukata', ch: 3, t: 'ゆかたの 着方の 動画を 見て、衿の 重なり（右前）を たしかめる（先生が 見せる）' },
   { k: 'bubun', ch: 4, t: '先生が 用意した 汚れ布で、部分洗いを する・しないを 比べる（班で 分けて、あとで 持ち寄る）', q: '油の よごれは、部分洗いを しないで ふつうに 洗うだけで 落ちる？', opts: ['落ちる', '少し のこる', 'ほとんど のこる'] },
+  { k: 'kiri', ch: 6, t: '自分の 水筒入れの フリースと フェルトの 切り口を 見る（ルーペが あれば ルーペで）', q: 'フリースは、なぜ 布端の 始末を しなくても ほつれにくい？' },
+  { k: 'hoyo', ch: 6, t: '冷やした ボトルを 自分の 水筒入れに 入れて、外側を さわる（入れない ボトルと くらべる）', q: '冷やした ボトルを 入れると、外側は？' },
   { k: 'ryou', ch: 4, t: '洗剤を めやすどおり・めやすの 2倍で 比べる（班で 分けて、あとで 持ち寄る）', q: '洗剤を めやすの 2倍に すると、よごれは？', opts: ['もっと よく 落ちる', 'あまり 変わらない', '落ちにくく なる'] },
 ];
 const ckOf = (k) => (S.reflect.ck || {})[k];
@@ -6445,17 +6447,19 @@ function c5End() {
 
 /* ----- 終章「一人前の 試験 ── 自分の 旅の 装備を 仕立てる」（第8(9)時。台本 会話/終章-一人前の試験.md。T6）
    キットを センモンの 知識で 読み解く（企画書 §6-5）→ 買う ペットボトルは へる？（型⑤。週に 何本 買うかは 聞かない）→ 装備カード → 2回目の どんでん返し（鍵＝ツムギ） ----- */
-const C6_GOAL = { start: 'ギルドの入口の ツムギに 話しかけて、一人前の 試験を 受けよう', kit: 'ツムギに 話しかけて、キットを 読み解こう', bottle: 'ツムギに 話しかけて、持ち歩く 暮らしを 考えよう',
-  card: 'ツムギに 話しかけて、装備カードを 仕上げよう', pass: 'ツムギに 話しかけて、試験の 結果を 聞こう', who: 'ツムギに 話しかけて、終章を おえよう', done: '' };
+const C6_GOAL = { start: 'ギルドの入口の ツムギに 話しかけて、一人前の 試験を 受けよう', card: 'ツムギに 話しかけて、仕立てた 装備を 登録しよう', kit: 'ツムギに 話しかけて、装備を 鑑定しよう',
+  bottle: 'ツムギに 話しかけて、持ち歩く 暮らしを 考えよう', pass: 'ツムギに 話しかけて、試験の 結果を 聞こう', who: 'ツムギに 話しかけて、終章を おえよう', done: '' };
+// 2026-12-17 本人「縫い物が 終わった 後の 世界を」：終章は ホルダーを 作り おえた あと（題材の 最後の 時間）。
+//   作る 前の「カタログを 読んで 計画」から、「仕立てた 装備を 登録 → 材料の 知識で 鑑定」に 作り直した
 const KIT = [
   { id: 'felt', w: 'フェルトは ポリエステル 100%', q: 'ボトルの 水てきで ぬれたら、この フェルトは？', opts: ['乾きやすい', '乾きにくい'], ans: '乾きやすい', ch: '序章・第3章',
     hint: '表1の「洗濯や手入れの特徴」で、ポリエステルを 見よう', say: 'ポリエステルは 乾きやすい（表1）。水てきで ぬれても 乾きやすい' },
-  { id: 'fleece', w: 'フリースだから 布端の 始末が いらない', q: 'なぜ ほつれにくいのだろう？（予想）', opts: ['糸が たて・よこに 交わる 織物だから', '糸の ループが つながる 編物の なかまだから', '繊維を からめた 不織布の なかまだから'], yoso: true, ch: '第1章',
-    say: '予想が できたら、教室で キットの 布の 切り口を 見て たしかめよう' },
-  { id: 'cover', w: '保冷・保温カバー 付き', q: '冷やした ボトルを 包むと、外側は どうなる？（予想）', opts: ['ひんやり する', 'あまり 冷たく ない', 'わからない'], yoso: true, ch: '第2章',
-    say: '教室で、冷やした ボトルを キットの 布で 包んで、さわって たしかめよう' },
-  { id: 'hand', w: '手縫いでも できる', q: '使えそうな 縫い方は？（いくつでも）', multi: true, ch: '針と糸の わざ', say: '装備カードの「縫い方の 予定」に のる。くわしくは キットの 説明書で たしかめる' },
-  { id: 'color', w: '色を 選べる（7色）', info: 'このあと、装備カードで 注文する 本体の 色を 選ぶ', ch: '第2章（自分らしい 着方）' },
+  { id: 'care', w: '手作りの 水筒入れには、取扱い表示が ない', q: 'よごれたら、洗い方は どう 決める？', opts: ['色を 見て 決める', '材料（繊維）の 表示を 見て、表1で 調べる', 'どの 服とも 同じに 洗う'], ans: '材料（繊維）の 表示を 見て、表1で 調べる', ch: '第3章',
+    hint: '表1の「洗濯や手入れの特徴」は、繊維ごとに 書いて ある', say: '材料が わかれば、手入れを 考えられる。ポリエステルは 弱アルカリ性の 洗剤で 洗えて、乾きやすい（表1）' },
+  { id: 'fleece', w: 'フリースは、布端の 始末を しなくても ほつれなかった', q: 'なぜ ほつれにくいのだろう？（予想）', opts: ['糸が たて・よこに 交わる 織物だから', '糸の ループが つながる 編物の なかまだから', '繊維を からめた 不織布の なかまだから'], yoso: true, ch: '第1章',
+    say: '予想が できたら、教室で 自分の 水筒入れの 布の 切り口を 見て たしかめよう' },
+  { id: 'cover', w: '保冷・保温カバー 付き', q: '冷やした ボトルを 自分の 水筒入れに 入れると、外側は どうなる？（予想）', opts: ['ひんやり する', 'あまり 冷たく ない', 'わからない'], yoso: true, ch: '第2章',
+    say: '教室で、冷やした ボトルを 自分の 水筒入れに 入れて、さわって たしかめよう' },
   { id: 'size', w: 'ペットボトル 500ml 対応', info: 'このあと、「買う ペットボトルは へる？」を 考える', ch: '終章' },
 ];
 function c6Tsumugi() {
@@ -6463,10 +6467,11 @@ function c6Tsumugi() {
   if (k === 'start') return talkSeq(tsuName(), [
     { who: 'ツムギ', t: 'いよいよ、一人前の 試験だよ、{なまえ}さん。' },
     { who: 'ツムギ', t: 'ファブリアの 旅人は、水筒を 持ち歩いて、町の 泉で 水を くむ。' },
-    { who: 'ツムギ', t: '最後の 試験は、自分の 旅の 装備……水筒入れを 仕立てる ことだ。' },
-    { scr: 'ツムギが、水筒入れの キットの カタログを 広げた' },
-    ai({ meja: 'シュルルッ！ カタログの ことばを、センモンの 知識で はかってみよう！', pinko: 'チクッ！ 作る 前に、段取り！ カタログを 読んで、計画に ピン！', iro: 'シュー……。作る 前に、材料の ことを よく 知って おこうね。' }),
-  ], () => { S.story.c6 = 'kit'; addItem('kit'); renderQuest(); saveGame(); c6Kit(); }, 'カタログを 読む', true);
+    { who: 'ツムギ', t: 'きみは もう、自分の 手で 旅の 装備……水筒入れを 仕立てたね。' },
+    { who: 'ツムギ', t: '最後の 試験は、その 装備を 見せて、センモンの 知識で 鑑定する ことだ。' },
+    { scr: '{なまえ}は、教室で 仕立てた 水筒入れを ツムギに さしだした。ツムギは キットの カタログを となりに 広げた' },
+    ai({ meja: 'シュルルッ！ 仕立てた 装備を、センモンの 知識で はかってみよう！', pinko: 'チクッ！ 作って おわりじゃ ない！ 長く 使う 段取りまで ピン！', iro: 'シュー……。自分で 作った ものだから、手入れの しかたも 知って おこうね。' }),
+  ], () => { S.story.c6 = 'card'; addItem('kit'); renderQuest(); saveGame(); c6Card(); }, '装備を 登録する', true);
   if (k === 'kit') return c6Kit();
   if (k === 'bottle') return c6Bottle();
   if (k === 'card') return c6Card();
@@ -6477,8 +6482,8 @@ function c6Tsumugi() {
 // キットを 読み解く：カタログの ことば × センモンの 知識（企画書 §6-5 の 表）
 function c6Kit() {
   const K = S.story.kit || (S.story.kit = { hand: [] });
-  const okFelt = K.felt === KIT[0].ans, ready = okFelt && K.fleece && K.cover && (K.hand || []).length;
-  openSheet(`<h2>終章：キットを 読み解く</h2><p class="guide"><span class="material-symbols-outlined" aria-hidden="true">touch_app</span><span>カタログの ことばを、これまでの 章の 知識で 読もう。（予想）は 答えが 1つでは ない。教室で たしかめる</span></p>
+  const okAns = KIT.every((x) => !x.ans || K[x.id] === x.ans), ready = okAns && K.fleece && K.cover;
+  openSheet(`<h2>終章：装備を 鑑定する</h2><p class="guide"><span class="material-symbols-outlined" aria-hidden="true">touch_app</span><span>仕立てた 水筒入れの ことを、これまでの 章の 知識で 読もう。（予想）は 答えが 1つでは ない。このあと 教室で、自分の 水筒入れで たしかめる</span></p>
     <div class="wrows">${KIT.map((x) => {
       const v = K[x.id], done = x.multi ? (v || []).length : v, ng = x.ans && v && v !== x.ans, ok = done && !ng;
       const btns = x.info ? `<span style="font-size:13px">${x.info}</span>`
@@ -6486,14 +6491,14 @@ function c6Kit() {
       return `<div class="wrow${ng ? ' ng' : ok && !x.info ? ' ok' : ''}"><div class="wl"><b>「${x.w}」</b><small>${x.ch}の 知識</small></div><div>${x.q ? `<p style="margin:0 0 4px;font-size:13px">${x.q}</p>` : ''}${btns}</div>
         ${done && !x.info ? `<div class="wh" style="color:${ng ? 'var(--akane)' : '#3f6b22'}">${ng ? `まだ。手がかり：${gl(x.hint)}` : x.yoso ? `予想した！ ${gl(x.say)}` : gl(x.say)}</div>` : ''}</div>`;
     }).join('')}</div>
-    <div class="row"><button id="bClose">あとで</button><button class="main" id="bGo"${ready ? '' : ' disabled'}>つぎへ（持ち歩く 暮らし）</button></div>`, true);
+    <div class="row"><button id="bBack">もどる</button><button class="main" id="bGo"${ready ? '' : ' disabled'}>つぎへ（持ち歩く 暮らし）</button></div>`, true);
   $('#sheet').querySelectorAll('[data-k]').forEach((b) => (b.onclick = () => {
     const x = KIT.find((y) => y.id === b.dataset.k), o = b.dataset.o;
     if (x.multi) { const l = K[x.id] || (K[x.id] = []); const i = l.indexOf(o); if (i >= 0) l.splice(i, 1); else l.push(o); } else K[x.id] = o;
     saveGame(); const y = $('#sheet').scrollTop; c6Kit(); $('#sheet').scrollTop = y;
   }));
-  $('#bClose').onclick = closeSheet;
-  $('#bGo').onclick = () => { S.story.c6 = 'bottle'; renderQuest(); saveGame(); c6Bottle(); };
+  $('#bBack').onclick = () => showCard(() => c6Card(), () => c6Kit(), 'このまま 鑑定へ');
+  $('#bGo').onclick = () => { S.reflect.ck = Object.assign(S.reflect.ck || {}, { kiri: K.fleece, hoyo: K.cover }); Rec.add('kit', `フリース：${K.fleece}／保冷：${K.cover}`, 'kit'); S.story.c6 = 'bottle'; renderQuest(); saveGame(); c6Bottle(); };
   if (ready) $('#bGo').focus({ preventScroll: true });
 }
 // 買う ペットボトルは へる？（型⑤）：みんなに 共通の 場面で 考える。意見が 分かれて よい
@@ -6507,7 +6512,7 @@ function c6Bottle() {
     <p class="lab2">② その日、水筒入れと ${gl('マイボトル')}を 持ち歩くと、買う ペットボトルは？</p><div class="choice">${['へる', 'かわらない', 'ふえる'].map((x) => `<button data-v="${x}" class="${b.v === x ? 'pick' : ''}">${x}</button>`).join('')}</div>
     <label class="reflect"><p class="lab2">③ そう 考えた 理由（1行）</p><textarea id="bWhy" maxlength="80" placeholder="例：大会の日は 水を たくさん 飲むから、泉や 水道で くめれば……">${esc(b.why)}</textarea></label>
     <div class="class-talk"><span class="material-symbols-outlined" aria-hidden="true">groups</span><span>クラスで 意見を 出し合おう。<b>意見が 分かれて よい</b>。答えは 1つでは ない</span></div>
-    <div class="row"><button id="bBack">もどる</button><button class="main" id="bGo"${ok() ? '' : ' disabled'}>つぎへ（装備カード）</button></div>`, true);
+    <div class="row"><button id="bBack">もどる</button><button class="main" id="bGo"${ok() ? '' : ' disabled'}>つぎへ（試験の 結果）</button></div>`, true);
   $('#sheet').querySelectorAll('[data-sc]').forEach((x) => (x.onclick = () => { b.scene = x.dataset.sc; saveGame(); c6Bottle(); }));
   $('#sheet').querySelectorAll('[data-v]').forEach((x) => (x.onclick = () => { b.v = x.dataset.v; saveGame(); c6Bottle(); }));
   const t = $('#bWhy'); t.oninput = () => { b.why = t.value; $('#bGo').disabled = !ok(); };
@@ -6517,8 +6522,8 @@ function c6Bottle() {
     saveGame();
     talkSeq('終章：持ち歩く 暮らし', [
       ai({ meja: 'シュルルッ……生まれ変わるのは いいこと。でも、買う 本数を へらせたら、もっと いいかも？ はかって みよう！', pinko: 'チクッ！ 生まれ変わるのも いいけど、そもそも 買う 本数を へらす 段取りも あるね！', iro: 'シュー……。生まれ変わるのは いいこと。でも、買う 本数を へらせたら、もっと いいかもね。' }),
-      { who: 'ツムギ', t: '持ち歩く 暮らしを ためして ごらん。さあ、自分の 水筒入れの 計画……装備カードを 書こう。' },
-    ], () => { S.story.c6 = 'card'; renderQuest(); saveGame(); c6Card(); }, '装備カードへ', true);
+      { who: 'ツムギ', t: '自分で 仕立てた 装備で、持ち歩く 暮らしを ためして ごらん。' },
+    ], () => { S.story.c6 = 'pass'; renderQuest(); saveGame(); c6Pass(); }, '試験の 結果を 聞く', true);
   };
   if (!b.scene) $('#sheet [data-sc]').focus({ preventScroll: true });
 }
@@ -6528,7 +6533,8 @@ const KIT_BODY_N = ['赤', 'オレンジ', '黄', '緑', '水色', '青', 'む�
 const FELT_C = ['#ffffff', '#2e3a59', '#c8553d', '#e2b93b', '#f2a7a0', '#8cc3e6', '#7fa650', '#8a5a33'];
 const FELT_N = { '#ffffff': '白', '#2e3a59': '紺', '#c8553d': '赤', '#e2b93b': '黄', '#f2a7a0': 'ピンク', '#8cc3e6': '水色', '#7fa650': '緑', '#8a5a33': '茶' };
 const FACE_T = { mine: '自分の センモン', animal: '動物', text: '文字' };
-const newCard = () => ({ body: null, face: 'mine', text: '', felt: [], use: '', done: false });
+const newCard = () => ({ body: null, face: 'mine', text: '', felt: [], hand: [], use: '', done: false });
+const cardHand = (cd) => (cd && cd.hand && cd.hand.length ? cd.hand : (S.story.kit && S.story.kit.hand) || []);   // 前の 版は 縫い方を kit に 入れていた
 const feltParts = (cd) => (cd.face === 'mine' ? 4 : cd.face === 'animal' ? 6 : 1 + [...(cd.text || '')].length);
 function holderCanvas(cd) {
   const c = document.createElement('canvas'); c.width = 200; c.height = 260; const g = c.getContext('2d');
@@ -6553,50 +6559,51 @@ function holderCanvas(cd) {
 }
 function c6Card() {
   const cd = S.story.card || (S.story.card = newCard()), mine = S.mine || ALL_SENMON[0];
-  const ok = () => cd.body != null && cd.felt.length === 2 && (cd.face !== 'text' || (cd.text || '').trim());
-  openSheet(`<h2>終章：装備カード</h2><p class="guide"><span class="material-symbols-outlined" aria-hidden="true">touch_app</span><span>① 本体の 色 → ② 顔 → ③ フェルトの 2色 を えらんで「仕上げる」。水筒入れの 絵が すぐ かわる</span></p>
+  if (!cd.hand) cd.hand = [];
+  const ok = () => cd.body != null && cd.felt.length === 2 && (cd.face !== 'text' || (cd.text || '').trim()) && cd.hand.length;
+  openSheet(`<h2>終章：仕立てた 装備を 登録する</h2><p class="guide"><span class="material-symbols-outlined" aria-hidden="true">touch_app</span><span>教室で 仕立てた 水筒入れを 見ながら、① 本体の 色 → ② 顔 → ③ フェルトの 2色 → ④ 使った 縫い方 を えらぼう。右の 絵が すぐ かわる</span></p>
     <div class="birth"><div>
-      <p class="lab">① 本体の 色（キットの 7色から。注文する 色）</p><div class="hues" style="grid-template-columns:repeat(7,36px)">${KIT_BODY.map((h, i) => `<button data-b="${i}" class="${cd.body === i ? 'pick' : ''}" style="background:${hueCss(h, 62)}" aria-label="${KIT_BODY_N[i]}" title="${KIT_BODY_N[i]}"></button>`).join('')}</div>
-      <p class="sub" style="margin:4px 0 0">${cd.body != null ? `えらんだ 色：<b>${KIT_BODY_N[cd.body]}</b>。` : ''}色の 名前は、先生の カタログで たしかめよう</p>
+      <p class="lab">① 本体の 色（いちばん 近い 色）</p><div class="hues" style="grid-template-columns:repeat(7,36px)">${KIT_BODY.map((h, i) => `<button data-b="${i}" class="${cd.body === i ? 'pick' : ''}" style="background:${hueCss(h, 62)}" aria-label="${KIT_BODY_N[i]}" title="${KIT_BODY_N[i]}"></button>`).join('')}</div>
+      <p class="sub" style="margin:4px 0 0">${cd.body != null ? `えらんだ 色：<b>${KIT_BODY_N[cd.body]}</b>` : '自分の 水筒入れに いちばん 近い 色を えらぼう'}</p>
       <p class="lab">② 顔（えらべる）</p><div class="choice">${Object.entries(FACE_T).map(([k, n]) => `<button data-f="${k}" class="${cd.face === k ? 'pick' : ''}">${k === 'mine' ? `${n}（${esc(mine.name)}）` : n}</button>`).join('')}</div>
       ${cd.face === 'text' ? `<p class="lab">文字（4文字まで）</p><input id="cdText" maxlength="4" autocomplete="off" placeholder="例：イニシャル" value="${esc(cd.text)}">` : ''}
       <p class="lab">③ フェルトの 2色（顔の 形 → 目・口の 順）</p><div class="hues felt" style="grid-template-columns:repeat(8,36px)">${FELT_C.map((x) => `<button data-c="${x}" class="${cd.felt.includes(x) ? 'pick' : ''}" style="background:${x}" aria-label="フェルト ${FELT_N[x]}" title="${FELT_N[x]}"></button>`).join('')}</div>
-      <p class="sub" style="margin:4px 0 0">${cd.felt.length ? `えらんだ 色：<b>${cd.felt.map((x) => FELT_N[x]).join('・')}</b>。` : ''}キットに 入っている 2色に 近い 色を えらぼう</p>
-      <p class="lab">④ 使う 場面と くふう（1行・なくても よい）</p><input id="cdUse" style="width:100%;box-sizing:border-box;font-size:15px" maxlength="40" autocomplete="off" placeholder="例：部活の 大会で、冷たい 水を 持ち歩く" value="${esc(cd.use)}">
-      <div class="hintbox" style="margin-top:10px"><b>フェルト版の きまり</b>：形は 大きく・フェルト 2色と 本体の 色で・目や 口は 小さな フェルトの 形・部品は 少なめ（製作は 3時間）</div>
+      <p class="sub" style="margin:4px 0 0">${cd.felt.length ? `えらんだ 色：<b>${cd.felt.map((x) => FELT_N[x]).join('・')}</b>。` : ''}使った フェルトに 近い 色を えらぼう</p>
+      <p class="lab">④ 使った 縫い方（いくつでも）</p><div class="choice">${STITCH.map((m) => `<button data-h="${m.n}" class="${cd.hand.includes(m.n) ? 'pick' : ''}">${m.n}</button>`).join('')}</div>
+      <p class="lab">⑤ いちばん 気に入っている 所・くふう（1行・なくても よい）</p><input id="cdUse" style="width:100%;box-sizing:border-box;font-size:15px" maxlength="40" autocomplete="off" placeholder="例：顔の 目を、まつり縫いで 目立たないように つけた" value="${esc(cd.use)}">
     </div><div class="bprev" id="cdPrev"></div></div>
-    <div class="row"><button id="bBack">もどる</button><button class="main" id="bGo"${ok() ? '' : ' disabled'}>装備カードを 仕上げる</button></div>`, true);
-  const prev = () => { const n = feltParts(cd); $('#cdPrev').innerHTML = `<img src="${holderCanvas(cd).toDataURL()}" alt="水筒入れの 絵"><b>フェルトの 部品 ${n}こ</b><br><small>${n > 6 ? '部品が 多いと、3時間で 作るのが たいへん' : '少なめで 作りやすい'}</small>`; $('#bGo').disabled = !ok(); };
+    <div class="row"><button id="bBack">あとで</button><button class="main" id="bGo"${ok() ? '' : ' disabled'}>装備を 登録する</button></div>`, true);
+  const prev = () => { $('#cdPrev').innerHTML = `<img src="${holderCanvas(cd).toDataURL()}" alt="水筒入れの 絵"><b>${nm()}の 水筒入れ</b><br><small>ぴったり 同じで なくて よい</small>`; $('#bGo').disabled = !ok(); };
   prev();
   const again = () => { const y = $('#sheet').scrollTop; saveGame(); c6Card(); $('#sheet').scrollTop = y; };
   $('#sheet').querySelectorAll('[data-b]').forEach((x) => (x.onclick = () => { cd.body = +x.dataset.b; again(); }));
   $('#sheet').querySelectorAll('[data-f]').forEach((x) => (x.onclick = () => { cd.face = x.dataset.f; again(); }));
   $('#sheet').querySelectorAll('[data-c]').forEach((x) => (x.onclick = () => { const i = cd.felt.indexOf(x.dataset.c); if (i >= 0) cd.felt.splice(i, 1); else { cd.felt.push(x.dataset.c); if (cd.felt.length > 2) cd.felt.shift(); } again(); }));
+  $('#sheet').querySelectorAll('[data-h]').forEach((x) => (x.onclick = () => { const i = cd.hand.indexOf(x.dataset.h); if (i >= 0) cd.hand.splice(i, 1); else cd.hand.push(x.dataset.h); again(); }));
   if ($('#cdText')) $('#cdText').oninput = (e) => { cd.text = e.target.value; prev(); };
   $('#cdUse').oninput = (e) => { cd.use = e.target.value; };
-  $('#bBack').onclick = () => c6Bottle();
-  $('#bGo').onclick = () => { cd.done = true; addItem('card'); Rec.add('card', cardText(cd), 'card'); saveGame(); showCard(null, () => { S.story.c6 = 'pass'; renderQuest(); saveGame(); c6Pass(); }); };
+  $('#bBack').onclick = closeSheet;
+  $('#bGo').onclick = () => { cd.done = true; addItem('card'); Rec.add('card', cardText(cd), 'card'); saveGame(); showCard(() => c6Card(), () => { S.story.c6 = 'kit'; renderQuest(); saveGame(); c6Kit(); }, '装備を 鑑定する'); };
 }
 // 装備カード（ワークシートに 写せる 形）
-function showCard(onBack, onNext) {
-  const cd = S.story.card, mine = S.mine || ALL_SENMON[0], hand = (S.story.kit && S.story.kit.hand) || [];
+function showCard(onBack, onNext, nextLabel) {
+  const cd = S.story.card, mine = S.mine || ALL_SENMON[0], hand = cardHand(cd);
   const face = cd.face === 'mine' ? `自分の センモン（${esc(mine.name)}・${mine.fib}）` : cd.face === 'text' ? `文字「${esc(cd.text)}」` : '動物';
-  openSheet(`<h2>装備カード：${nm()}の 水筒入れ</h2><p class="sub">ワークシートの 装備カードに 写そう（手帳の 持ち物から いつでも 見られる）</p>
+  openSheet(`<h2>装備カード：${nm()}の 水筒入れ</h2><p class="sub">手帳の 持ち物から いつでも 見られる</p>
     <div class="cardsum"><img src="${holderCanvas(cd).toDataURL()}" alt="水筒入れの 絵"><table class="tb">
-      <tr><th>本体の 色</th><td><span class="sw" style="background:${hueCss(KIT_BODY[cd.body], 62)}"></span>${KIT_BODY_N[cd.body]}（キットの 7色から。名前は カタログで）</td></tr>
+      <tr><th>本体の 色</th><td><span class="sw" style="background:${hueCss(KIT_BODY[cd.body], 62)}"></span>${KIT_BODY_N[cd.body]}</td></tr>
       <tr><th>顔</th><td>${face}</td></tr>
       <tr><th>フェルトの 2色</th><td>${cd.felt.map((x) => `<span class="sw" style="background:${x}"></span>${FELT_N[x]}`).join('・')}（顔の 形・目や 口）</td></tr>
-      <tr><th>フェルトの 部品</th><td>${feltParts(cd)}こ</td></tr>
-      <tr><th>縫い方の 予定</th><td>${hand.length ? hand.map(gl).join('・') : '（キットの 説明書で 決める）'}</td></tr>
-      <tr><th>使う 場面・くふう</th><td>${cd.use ? esc(cd.use) : '―'}</td></tr></table></div>
-    <div class="row">${onBack ? '<button id="bBack">もどる</button>' : ''}${onNext ? '<button class="main" id="bNext">試験の 結果を 聞く</button>' : '<button class="main" id="bClose">とじる</button>'}</div>`, true);
+      <tr><th>使った 縫い方</th><td>${hand.length ? hand.map(gl).join('・') : '―'}</td></tr>
+      <tr><th>気に入っている 所</th><td>${cd.use ? esc(cd.use) : '―'}</td></tr></table></div>
+    <div class="row">${onBack ? '<button id="bBack">もどる</button>' : ''}${onNext ? `<button class="main" id="bNext">${nextLabel || 'つぎへ'}</button>` : '<button class="main" id="bClose">とじる</button>'}</div>`, true);
   if (onBack) $('#bBack').onclick = onBack;
   if (onNext) { $('#bNext').onclick = onNext; $('#bNext').focus(); } else { $('#bClose').onclick = closeSheet; $('#bClose').focus(); }
 }
 // 試験の おわり：2回目の どんでん返し（鍵を わたしたのは ツムギ。伏線⑧⑩）。責めすぎない
 function c6Pass() {
   talkSeq(tsuName(), [
-    { who: 'ツムギ', t: 'キットを 読み解いて、持ち歩く 暮らしまで 考えたね。装備カードも 見事だよ。' },
+    { who: 'ツムギ', t: '自分の 手で 仕立てて、材料を 読み解いて、持ち歩く 暮らしまで 考えたね。見事な 装備だよ。' },
     { who: 'ツムギ', t: '合格だ、{なまえ}さん。' },
     { scr: 'ツムギが ほっと 息を ついた とき、こしの 鍵束が カチャリと 床に 落ちた' },
     ai({ meja: 'シュルルッ……その 鍵、洗い場の 鍵と 同じ 形……！', pinko: 'チクッ……！ その 鍵、洗い場の 鍵と おんなじ 形！', iro: 'シュー……。その 鍵……洗い場の 鍵と 同じ 形だね。' }),
@@ -6606,7 +6613,7 @@ function c6Pass() {
     { who: 'ツムギ', t: '安い 服が たくさん 出回って、ギルドに 仕立ての 注文が 来なく なってね。このままでは、ギルドが 消えて しまう……そう 思った。' },
     { who: 'ツムギ', t: '大きな 商会と 組めば、新しい 服の 注文で ギルドを 守れる。マトイに そう さそわれて……鍵を わたしたんだ。' },
     ai({ meja: 'シュルルッ……でも、服を 早く だめに するのは、ちがうよ。根拠を はかれば わかる ことだった。', pinko: 'チクッ……でも、服を 早く だめに するなんて、段取りが まちがってるよ！', iro: 'シュー……。でも、服を 早く だめに するのは ちがうよ。服を 大事に しない 道は、あぶない 道だ。' }),
-    { who: 'ツムギ', t: '……そうだね。まちがって いたよ。きみたちが 直して、洗って、選ぶ すがたを 見て、やっと わかった。' },
+    { who: 'ツムギ', t: '……そうだね。まちがって いたよ。きみたちが 服を 選んで、洗って、直して、仕立てる すがたを 見て、やっと わかった。' },
     { who: 'ツムギ', t: '{なまえ}さん。こんど、ギルドの 倉庫へ 来ておくれ。見せたい ものが ある。' },
   ], () => {
     addNazo('洗い場の 鍵を マトイさんに わたしたのは、ツムギさんだった', 10); addNazo('手入れの ページを やぶったのも、ツムギさん。「ギルドを 守りたかった」', 8);
@@ -6838,8 +6845,8 @@ function skipChapter(i) {
     S.items = S.items.filter((x) => x !== 'naoshi'); addItem('hari'); addNazo('ツムギさんは「直せる 人が ふえれば……」と 言って、目を ふせた', 8);
   }
   if (i === 6) {
-    S.story.c6 = 'done'; S.story.kit = S.story.kit || { felt: '乾きやすい', hand: ['なみ縫い'] };
-    S.story.card = S.story.card && S.story.card.done ? S.story.card : Object.assign(newCard(), { body: 0, felt: ['#ffffff', '#2e3a59'], done: true });
+    S.story.c6 = 'done'; S.story.kit = S.story.kit || { felt: '乾きやすい', care: KIT[1].ans };
+    S.story.card = S.story.card && S.story.card.done ? S.story.card : Object.assign(newCard(), { body: 0, felt: ['#ffffff', '#2e3a59'], hand: ['なみ縫い'], done: true });
     addItem('kit'); addItem('card');
     [['洗い場の 鍵を マトイさんに わたしたのは、ツムギさんだった', 10], ['手入れの ページを やぶったのも、ツムギさん。「ギルドを 守りたかった」', 8]].forEach(([t, f]) => addNazo(t, f));
   }
